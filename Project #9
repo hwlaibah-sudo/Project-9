@@ -1,0 +1,154 @@
+// Laibah Ahmed
+// 12/20/2026
+// Project #9
+
+#include <iostream>
+#include <string>
+#include <cctype>
+using namespace std;
+
+class romanType
+{
+public:
+    romanType();
+    romanType(const string& numeral);
+
+    bool setRoman(const string& numeral);   // a. store the number as a Roman numeral
+    void convertToDecimal();                // b. convert and store as a positive integer
+    void printRoman() const;                // c. print as Roman numeral
+    void printDecimal() const;              // c. print as positive integer
+    bool isValid() const;
+
+private:
+    int valueOf(char ch) const;
+    string roman;
+    int decimal;
+    bool valid;
+};
+
+romanType::romanType() : roman(""), decimal(0), valid(false) {}
+
+romanType::romanType(const string& numeral) : roman(""), decimal(0), valid(false)
+{
+    setRoman(numeral);
+}
+
+int romanType::valueOf(char ch) const
+{
+    switch (ch)
+    {
+        case 'M': return 1000;
+        case 'D': return 500;
+        case 'C': return 100;
+        case 'L': return 50;
+        case 'X': return 10;
+        case 'V': return 5;
+        case 'I': return 1;
+        default:  return 0;   // invalid character
+    }
+}
+
+bool romanType::setRoman(const string& numeral)
+{
+    roman = "";
+    valid = !numeral.empty();
+
+    for (size_t i = 0; i < numeral.length(); i++)
+    {
+        char up = static_cast<char>(toupper(static_cast<unsigned char>(numeral[i])));
+        if (valueOf(up) == 0)
+            valid = false;
+        roman += up;
+    }
+
+    decimal = 0;
+    if (valid)
+        convertToDecimal();
+    return valid;
+}
+
+void romanType::convertToDecimal()
+{
+    decimal = 0;
+    for (size_t i = 0; i < roman.length(); i++)
+    {
+        int current = valueOf(roman[i]);
+        int next = (i + 1 < roman.length()) ? valueOf(roman[i + 1]) : 0;
+
+        if (current < next)
+            decimal -= current;   // subtractive notation, e.g. IV, IX, XC
+        else
+            decimal += current;
+    }
+}
+
+bool romanType::isValid() const
+{
+    return valid;
+}
+
+void romanType::printRoman() const
+{
+    if (valid)
+        cout << roman;
+    else
+        cout << "(invalid Roman numeral)";
+}
+
+void romanType::printDecimal() const
+{
+    if (valid)
+        cout << decimal;
+    else
+        cout << "(invalid Roman numeral)";
+}
+
+int main()
+{
+    // d. Test the program with the required numerals
+    string tests[] = { "MCXIV", "CCCLIX", "MDCLXVI" };
+
+    cout << "Test cases:" << endl;
+    for (int i = 0; i < 3; i++)
+    {
+        romanType r(tests[i]);
+        r.printRoman();
+        cout << " = ";
+        r.printDecimal();
+        cout << endl;
+    }
+
+    // Interactive part
+    string input;
+    char choice;
+
+    cout << "\nEnter a Roman numeral: ";
+    if (cin >> input)
+    {
+        romanType r(input);
+
+        if (!r.isValid())
+        {
+            cout << "Invalid Roman numeral." << endl;
+            return 0;
+        }
+
+        cout << "Print as (R)oman numeral or (I)nteger? ";
+        cin >> choice;
+        choice = static_cast<char>(toupper(static_cast<unsigned char>(choice)));
+
+        if (choice == 'R')
+        {
+            r.printRoman();
+            cout << endl;
+        }
+        else if (choice == 'I')
+        {
+            r.printDecimal();
+            cout << endl;
+        }
+        else
+            cout << "Invalid choice." << endl;
+    }
+
+    return 0;
